@@ -39,9 +39,11 @@ clock = pygame.time.Clock()
 
 
 class GameObject:
-    
+
     def __init__(self, position=None):
-        self.position = position if position else (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+        if position is None:
+            position = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+        self.position = position
         self.body_color = None
 
     def draw(self):
@@ -49,7 +51,7 @@ class GameObject:
 
 
 class Apple(GameObject):
-    
+
     def __init__(self):
         super().__init__()
         self.body_color = APPLE_COLOR
@@ -68,7 +70,7 @@ class Apple(GameObject):
 
 
 class Snake(GameObject):
-    
+
     def __init__(self):
         super().__init__()
         self.body_color = SNAKE_COLOR
@@ -92,7 +94,7 @@ class Snake(GameObject):
         new_x = (head[0] + (x * GRID_SIZE)) % SCREEN_WIDTH
         new_y = (head[1] + (y * GRID_SIZE)) % SCREEN_HEIGHT
         new_position = (new_x, new_y)
-        
+
         if new_position in self.positions[1:]:
             self.reset()
         else:
@@ -140,31 +142,30 @@ def handle_keys(game_object):
 
 
 def main():
-    """Основная функция игры."""
     pygame.init()
-    
+
     snake = Snake()
     apple = Apple()
-    
+
     while True:
         clock.tick(SPEED)
-        
+
         handle_keys(snake)
-        
+
         snake.update_direction()
-        
+
         snake.move()
-        
+
         if snake.get_head_position() == apple.position:
             snake.length += 1
             apple.randomize_position()
             while apple.position in snake.positions:
                 apple.randomize_position()
-        
+
         screen.fill(BOARD_BACKGROUND_COLOR)
         apple.draw()
         snake.draw()
-        
+
         pygame.display.update()
 
 
